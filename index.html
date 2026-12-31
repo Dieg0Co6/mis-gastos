@@ -21,6 +21,10 @@ button.link{border:0;background:none;color:#0B5D46;font-weight:600}
 .row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #E4EAE8}
 .row div{flex:1}.row small{display:block;color:#54655E}
 .ico{width:36px;text-align:center;font-size:22px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid #E4EAE8;border-radius:0;padding:10px 0;min-height:64px}
+.opt>span:nth-child(2){flex:1}.opt small{display:block;color:#54655E;font-size:13px}.opt i{font-style:normal;font-size:24px;color:#0B5D46}
+.badge{width:42px;height:42px;border-radius:13px;background:#D9EFE6;display:flex;align-items:center;justify-content:center;font-size:20px}
+dialog::backdrop{background:rgba(10,30,22,.5)}
 dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
 </style>
 </head>
@@ -31,11 +35,7 @@ dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
 <button class="main" id="add">+ Agregar gasto</button>
 <section><h2>Últimos gastos</h2><div id="list"></div><button class="link" id="all">Ver todos</button></section>
 <section><h2>Mis tarjetas</h2><div id="cards"></div><button class="link" id="addCard">+ Agregar tarjeta</button></section>
-<section><h2>Ajustes</h2>
-<button class="link" id="limit">Cambiar tope</button>
-<button class="link" id="save">Guardar respaldo</button>
-<button class="link" id="load">Restaurar respaldo</button>
-<input type="file" id="file" accept=".json" hidden></section>
+<section><h2>Ajustes</h2><button class="opt" id="limit"><span class="badge">🎯</span><span><b>Tope mensual</b><small id="limitText">Sin definir</small></span><i>›</i></button><button class="opt" id="save"><span class="badge">📤</span><span><b>Guardar respaldo</b><small >Crea una copia de tus datos</small></span><i>›</i></button><button class="opt" id="load"><span class="badge">📥</span><span><b>Restaurar respaldo</b><small >Recupera una copia guardada</small></span><i>›</i></button><input type="file" id="file" accept=".json" hidden></section>
 </main>
 
 <dialog id="dg"><form id="fg">
@@ -59,12 +59,27 @@ dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
 <button type="button" class="link" data-close>Cancelar</button>
 </form></dialog>
 
+<dialog id="dm"><h2 id="mt"></h2><p id="mm"></p>
+<input id="mi" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Monto en soles">
+<button class="main" id="ok"></button><button class="link" id="no" style="width:100%">Cancelar</button></dialog>
+
 <script>
 const $=id=>document.getElementById(id), KEY='misGastos';
+function modal(title,msg,{ok='Aceptar',value=null,cancel=true}={}){
+  const d=$('dm'), i=$('mi');
+  $('mt').textContent=title; $('mm').textContent=msg; $('ok').textContent=ok;
+  i.hidden=value===null; i.value=value??''; $('no').hidden=!cancel;
+  return new Promise(res=>{let out=null;
+    $('ok').onclick=()=>{if(!i.hidden&&!i.checkValidity())return;out=i.hidden?true:i.value;d.close()};
+    $('no').onclick=()=>d.close();
+    d.addEventListener('close',()=>res(out),{once:true});
+    d.showModal()});
+}
+const notice=(t,m)=>modal(t,m,{ok:'Entendido',cancel:false});
 const CATS={Comida:'🍽️',Supermercado:'🛒',Transporte:'🚗',Salud:'💊',Hogar:'🏠',Servicios:'💡',Ropa:'👕',Entretenimiento:'🎬',Suscripciones:'🔁','Educación':'🎓','Compras online':'📦','Perfumería':'🧴',Otros:'•••'};
 let db={expenses:[],cards:[],limit:0}, broken=false, showAll=false;
-try{const s=localStorage.getItem(KEY); if(s) db=JSON.parse(s)}catch(e){broken=true;alert('No pude leer tus datos. No guardaré nada para no borrarlos.')}
-function store(){ if(broken) return false; try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('No se pudo guardar.');return false} }
+try{const s=localStorage.getItem(KEY); if(s) db=JSON.parse(s)}catch(e){broken=true;setTimeout(()=>notice('No pude leer tus datos','No guardaré nada para no borrarlos.'))}
+function store(){ if(broken) return false; try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){notice('No se pudo guardar','Intenta otra vez.');return false} }
 const money=n=>'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
@@ -77,6 +92,7 @@ function render(){
   $('left').textContent=!db.limit?'Sin tope definido':total<=db.limit?'Te quedan '+money(db.limit-total)+' de '+money(db.limit):'Pasaste tu tope por '+money(total-db.limit);
   const list=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
   $('list').innerHTML=(showAll?list:list.slice(0,5)).map(e=>`<div class="row"><span class="ico">${CATS[e.cat]||'•••'}</span><div>${esc(e.desc)}<small>${esc(e.pay)}${e.q>1?' · '+e.q+' cuotas':''} · ${e.date.split('-').reverse().join('/')}</small></div><b>${money(e.amount)}</b>${e.date.slice(0,4)===today().slice(0,4)?`<button class="link" data-del="${e.id}" aria-label="Borrar">✕</button>`:''}</div>`).join('')||'<p>Aún no tienes gastos. Toca "Agregar gasto".</p>';
+  $('limitText').textContent=db.limit?money(db.limit):'Sin definir';
   $('all').textContent=showAll?'Ver menos':'Ver todos';
   $('cards').innerHTML=db.cards.map(c=>`<div class="row"><span class="ico">💳</span><div>${esc(c)}</div></div>`).join('')||'<p>Agrega tus tarjetas para elegirlas al registrar.</p>';
 }
@@ -86,21 +102,21 @@ const toggleQ=()=>{$('qbox').hidden=!f.pay.value.startsWith('Crédito')};
 f.pay.onchange=toggleQ;
 $('add').onclick=()=>{fg.reset();f.pay.innerHTML=['Efectivo',...db.cards].map(c=>`<option>${esc(c)}</option>`).join('');f.date.value=f.date.max=today();f.date.min=today().slice(0,4)+'-01-01';toggleQ();$('dg').showModal()};
 fg.onsubmit=ev=>{ev.preventDefault();
-  if(f.date.value<f.date.min||f.date.value>today()){alert('La fecha debe ser de este año y no futura.');return}
+  if(f.date.value<f.date.min||f.date.value>today()){notice('Revisa la fecha','Debe ser de este año y no futura.');return}
   db.expenses.push({id:Date.now(),amount:Math.round(f.amount.value*100)/100,desc:f.desc.value.trim(),cat:f.cat.value,date:f.date.value,pay:f.pay.value,q:f.pay.value.startsWith('Crédito')?Number(f.q.value)||1:1});
   store();$('dg').close();render()};
 $('addCard').onclick=()=>{$('fc').reset();$('dc').showModal()};
 $('fc').onsubmit=ev=>{ev.preventDefault();const c=ev.target.elements, n=c.type.value+' '+c.name.value.trim();if(!db.cards.includes(n))db.cards.push(n);store();$('dc').close();render()};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('list').onclick=ev=>{const id=ev.target.dataset.del;if(id&&confirm('¿Borrar este gasto?')){db.expenses=db.expenses.filter(e=>e.id!=id);store();render()}};
+$('list').onclick=async ev=>{const id=ev.target.dataset.del;if(id&&await modal('¿Borrar este gasto?','No se puede deshacer.',{ok:'Borrar'})){db.expenses=db.expenses.filter(e=>e.id!=id);store();render()}};
 $('all').onclick=()=>{showAll=!showAll;render()};
-$('limit').onclick=()=>{const v=prompt('Tope mensual en soles',db.limit||'');if(v!==null&&Number(v)>=0){db.limit=Number(v);store();render()}};
+$('limit').onclick=async()=>{const v=await modal('Tope mensual','¿Cuánto quieres gastar como máximo al mes?',{ok:'Guardar',value:db.limit||''});if(v!==null){db.limit=Number(v);store();render()}};
 $('save').onclick=async()=>{const file=new File([JSON.stringify(db)],'respaldo-gastos-'+today()+'.json',{type:'application/json'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()};
 $('load').onclick=()=>$('file').click();
 $('file').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.expenses)||!Array.isArray(d.cards))throw 0;
-  if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){db=d;broken=false;store();render()}}catch(e){alert('Ese archivo no es un respaldo válido.')}ev.target.value=''};
+  if(await modal('¿Restaurar respaldo?','Reemplazará tus datos actuales.',{ok:'Restaurar'})){db=d;broken=false;store();render()}}catch(e){notice('Archivo no válido','Ese archivo no es un respaldo.')}ev.target.value=''};
 render();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
