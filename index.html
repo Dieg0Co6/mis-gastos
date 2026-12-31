@@ -51,7 +51,7 @@ dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
 </form></dialog>
 
 <dialog id="dc"><form id="fc">
-<h2>Agregar tarjeta</h2>
+<h2 id="ct">Agregar tarjeta</h2>
 <label>Tipo<select name="type"><option>Débito</option><option>Crédito</option></select></label>
 <label>Nombre<input name="name" placeholder="BCP Signature" required></label>
 <p><small>No escribas el número, vencimiento ni CVV.</small></p>
@@ -94,7 +94,7 @@ function render(){
   $('list').innerHTML=(showAll?list:list.slice(0,5)).map(e=>`<div class="row"><span class="ico">${CATS[e.cat]||'•••'}</span><div>${esc(e.desc)}<small>${esc(e.pay)}${e.q>1?' · '+e.q+' cuotas':''} · ${e.date.split('-').reverse().join('/')}</small></div><b>${money(e.amount)}</b>${e.date.slice(0,4)===today().slice(0,4)?`<button class="link" data-del="${e.id}" aria-label="Borrar">✕</button>`:''}</div>`).join('')||'<p>Aún no tienes gastos. Toca "Agregar gasto".</p>';
   $('limitText').textContent=db.limit?money(db.limit):'Sin definir';
   $('all').textContent=showAll?'Ver menos':'Ver todos';
-  $('cards').innerHTML=db.cards.map(c=>`<div class="row"><span class="ico">💳</span><div>${esc(c)}</div></div>`).join('')||'<p>Agrega tus tarjetas para elegirlas al registrar.</p>';
+  $('cards').innerHTML=db.cards.map((c,i)=>`<div class="row"><span class="ico">💳</span><div>${esc(c)}</div><button class="link" data-edit="${i}">Editar</button><button class="link" style="color:#A3261B" data-drop="${i}">Borrar</button></div>`).join('')||'<p>Agrega tus tarjetas para elegirlas al registrar.</p>';
 }
 const fg=$('fg'), f=fg.elements;
 f.cat.innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
@@ -105,8 +105,17 @@ fg.onsubmit=ev=>{ev.preventDefault();
   if(f.date.value<f.date.min||f.date.value>today()){notice('Revisa la fecha','Debe ser de este año y no futura.');return}
   db.expenses.push({id:Date.now(),amount:Math.round(f.amount.value*100)/100,desc:f.desc.value.trim(),cat:f.cat.value,date:f.date.value,pay:f.pay.value,q:f.pay.value.startsWith('Crédito')?Number(f.q.value)||1:1});
   store();$('dg').close();render()};
-$('addCard').onclick=()=>{$('fc').reset();$('dc').showModal()};
-$('fc').onsubmit=ev=>{ev.preventDefault();const c=ev.target.elements, n=c.type.value+' '+c.name.value.trim();if(!db.cards.includes(n))db.cards.push(n);store();$('dc').close();render()};
+let editing=-1;
+$('addCard').onclick=()=>{editing=-1;$('fc').reset();$('ct').textContent='Agregar tarjeta';$('dc').showModal()};
+$('fc').onsubmit=ev=>{ev.preventDefault();const c=ev.target.elements, n=c.type.value+' '+c.name.value.trim();
+  if(db.cards.some((x,i)=>i!==editing&&x.toLowerCase()===n.toLowerCase())){$('dc').close();notice('Tarjeta repetida','Ya tienes una tarjeta con ese nombre.');return}
+  if(editing<0) db.cards.push(n);
+  else { const old=db.cards[editing]; db.cards[editing]=n; db.expenses.forEach(e=>{if(e.pay===old){e.pay=n;if(!n.startsWith('Crédito'))e.q=1}}) }
+  store();$('dc').close();render()};
+$('cards').onclick=async ev=>{const {edit,drop}=ev.target.dataset;
+  if(edit!==undefined){editing=Number(edit);const [type,...rest]=db.cards[editing].split(' '), c=$('fc').elements;
+    $('fc').reset();c.type.value=type;c.name.value=rest.join(' ');$('ct').textContent='Editar tarjeta';$('dc').showModal()}
+  if(drop!==undefined&&await modal('¿Borrar '+db.cards[drop]+'?','Tus gastos anteriores con esta tarjeta se conservan.',{ok:'Borrar'})){db.cards.splice(Number(drop),1);store();render()}};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('list').onclick=async ev=>{const id=ev.target.dataset.del;if(id&&await modal('¿Borrar este gasto?','No se puede deshacer.',{ok:'Borrar'})){db.expenses=db.expenses.filter(e=>e.id!=id);store();render()}};
 $('all').onclick=()=>{showAll=!showAll;render()};
