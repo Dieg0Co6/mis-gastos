@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mis gastos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F2F5F4;color:#14211C;font:16px -apple-system,sans-serif}
+main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px)}
+h1{font-size:26px;margin:0 0 12px}h2{font-size:16px;margin:0 0 8px}
+section,.hero{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
+.hero{background:#0B5D46;color:#fff}.hero strong{display:block;font-size:34px}
+button,input,select{font:inherit;min-height:48px;border-radius:14px;border:1px solid #7A8A83;background:#fff;color:#14211C;padding:0 12px}
+input,select{width:100%;margin:4px 0 10px}
+button.main{width:100%;background:#0B5D46;color:#fff;border:0;font-weight:600;margin-bottom:12px}
+button.link{border:0;background:none;color:#0B5D46;font-weight:600}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #E4EAE8}
+.row div{flex:1}.row small{display:block;color:#54655E}
+.ico{width:36px;text-align:center;font-size:22px}
+dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
+</style>
+</head>
+<body>
+<main>
+<h1 id="month"></h1>
+<div class="hero">Gastado este mes<strong id="total"></strong><span id="left"></span></div>
+<button class="main" id="add">+ Agregar gasto</button>
+<section><h2>Últimos gastos</h2><div id="list"></div><button class="link" id="all">Ver todos</button></section>
+<section><h2>Mis tarjetas</h2><div id="cards"></div><button class="link" id="addCard">+ Agregar tarjeta</button></section>
+<section><h2>Ajustes</h2>
+<button class="link" id="limit">Cambiar tope</button>
+<button class="link" id="save">Guardar respaldo</button>
+<button class="link" id="load">Restaurar respaldo</button>
+<input type="file" id="file" accept=".json" hidden></section>
+</main>
+
+<dialog id="dg"><form id="fg">
+<h2>Agregar gasto</h2>
+<label>Monto en soles<input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
+<label>Descripción<input name="desc" required></label>
+<label>Categoría<select name="cat"></select></label>
+<label>Fecha<input name="date" type="date" required></label>
+<label>Pagado con<select name="pay"></select></label>
+<label id="qbox">Cuotas<input name="q" type="number" inputmode="numeric" min="1" max="48" value="1"></label>
+<button class="main">Guardar gasto</button>
+<button type="button" class="link" data-close>Cancelar</button>
+</form></dialog>
+
+<dialog id="dc"><form id="fc">
+<h2>Agregar tarjeta</h2>
+<label>Tipo<select name="type"><option>Débito</option><option>Crédito</option></select></label>
+<label>Nombre<input name="name" placeholder="BCP Signature" required></label>
+<p><small>No escribas el número, vencimiento ni CVV.</small></p>
+<button class="main">Guardar tarjeta</button>
+<button type="button" class="link" data-close>Cancelar</button>
+</form></dialog>
+
+<script>
+const $=id=>document.getElementById(id), KEY='misGastos';
+const CATS={Comida:'🍽️',Supermercado:'🛒',Transporte:'🚗',Salud:'💊',Hogar:'🏠',Servicios:'💡',Ropa:'👕',Entretenimiento:'🎬',Suscripciones:'🔁','Educación':'🎓','Compras online':'📦','Perfumería':'🧴',Otros:'•••'};
+let db={expenses:[],cards:[],limit:0}, broken=false, showAll=false;
+try{const s=localStorage.getItem(KEY); if(s) db=JSON.parse(s)}catch(e){broken=true;alert('No pude leer tus datos. No guardaré nada para no borrarlos.')}
+function store(){ if(broken) return false; try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){alert('No se pudo guardar.');return false} }
+const money=n=>'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+function render(){
+  const ym=today().slice(0,7);
+  const total=db.expenses.filter(e=>e.date.startsWith(ym)).reduce((a,e)=>a+e.amount,0);
+  const name=new Date().toLocaleDateString('es-PE',{month:'long',year:'numeric'});
+  $('month').textContent=name[0].toUpperCase()+name.slice(1);
+  $('total').textContent=money(total);
+  $('left').textContent=!db.limit?'Sin tope definido':total<=db.limit?'Te quedan '+money(db.limit-total)+' de '+money(db.limit):'Pasaste tu tope por '+money(total-db.limit);
+  const list=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+  $('list').innerHTML=(showAll?list:list.slice(0,5)).map(e=>`<div class="row"><span class="ico">${CATS[e.cat]||'•••'}</span><div>${esc(e.desc)}<small>${esc(e.pay)}${e.q>1?' · '+e.q+' cuotas':''} · ${e.date.split('-').reverse().join('/')}</small></div><b>${money(e.amount)}</b>${e.date.slice(0,4)===today().slice(0,4)?`<button class="link" data-del="${e.id}" aria-label="Borrar">✕</button>`:''}</div>`).join('')||'<p>Aún no tienes gastos. Toca "Agregar gasto".</p>';
+  $('all').textContent=showAll?'Ver menos':'Ver todos';
+  $('cards').innerHTML=db.cards.map(c=>`<div class="row"><span class="ico">💳</span><div>${esc(c)}</div></div>`).join('')||'<p>Agrega tus tarjetas para elegirlas al registrar.</p>';
+}
+const fg=$('fg'), f=fg.elements;
+f.cat.innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
+const toggleQ=()=>{$('qbox').hidden=!f.pay.value.startsWith('Crédito')};
+f.pay.onchange=toggleQ;
+$('add').onclick=()=>{fg.reset();f.pay.innerHTML=['Efectivo',...db.cards].map(c=>`<option>${esc(c)}</option>`).join('');f.date.value=f.date.max=today();f.date.min=today().slice(0,4)+'-01-01';toggleQ();$('dg').showModal()};
+fg.onsubmit=ev=>{ev.preventDefault();
+  if(f.date.value<f.date.min||f.date.value>today()){alert('La fecha debe ser de este año y no futura.');return}
+  db.expenses.push({id:Date.now(),amount:Math.round(f.amount.value*100)/100,desc:f.desc.value.trim(),cat:f.cat.value,date:f.date.value,pay:f.pay.value,q:f.pay.value.startsWith('Crédito')?Number(f.q.value)||1:1});
+  store();$('dg').close();render()};
+$('addCard').onclick=()=>{$('fc').reset();$('dc').showModal()};
+$('fc').onsubmit=ev=>{ev.preventDefault();const c=ev.target.elements, n=c.type.value+' '+c.name.value.trim();if(!db.cards.includes(n))db.cards.push(n);store();$('dc').close();render()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('list').onclick=ev=>{const id=ev.target.dataset.del;if(id&&confirm('¿Borrar este gasto?')){db.expenses=db.expenses.filter(e=>e.id!=id);store();render()}};
+$('all').onclick=()=>{showAll=!showAll;render()};
+$('limit').onclick=()=>{const v=prompt('Tope mensual en soles',db.limit||'');if(v!==null&&Number(v)>=0){db.limit=Number(v);store();render()}};
+$('save').onclick=async()=>{const file=new File([JSON.stringify(db)],'respaldo-gastos-'+today()+'.json',{type:'application/json'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()};
+$('load').onclick=()=>$('file').click();
+$('file').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.expenses)||!Array.isArray(d.cards))throw 0;
+  if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){db=d;broken=false;store();render()}}catch(e){alert('Ese archivo no es un respaldo válido.')}ev.target.value=''};
+render();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
