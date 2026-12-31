@@ -1,134 +1,135 @@
-<!doctype html>
-<html lang="es">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mis gastos</title>
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Mis gastos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#F2F5F4;color:#14211C;font:16px -apple-system,sans-serif}
-main{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 24px)}
-h1{font-size:26px;margin:0 0 12px}h2{font-size:16px;margin:0 0 8px}
-section,.hero{background:#fff;border-radius:18px;padding:14px 16px;margin-bottom:12px}
-.hero{background:#0B5D46;color:#fff}.hero strong{display:block;font-size:34px}
-button,input,select{font:inherit;min-height:48px;border-radius:14px;border:1px solid #7A8A83;background:#fff;color:#14211C;padding:0 12px}
-input,select{width:100%;margin:4px 0 10px}
-button.main{width:100%;background:#0B5D46;color:#fff;border:0;font-weight:600;margin-bottom:12px}
-button.link{border:0;background:none;color:#0B5D46;font-weight:600}
-.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #E4EAE8}
-.row div{flex:1}.row small{display:block;color:#54655E}
-.ico{width:36px;text-align:center;font-size:22px}
-.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid #E4EAE8;border-radius:0;padding:10px 0;min-height:64px}
-.opt>span:nth-child(2){flex:1}.opt small{display:block;color:#54655E;font-size:13px}.opt i{font-style:normal;font-size:24px;color:#0B5D46}
-.badge{width:42px;height:42px;border-radius:13px;background:#D9EFE6;display:flex;align-items:center;justify-content:center;font-size:20px}
-dialog::backdrop{background:rgba(10,30,22,.5)}
-dialog{width:min(92vw,440px);border:0;border-radius:20px;padding:18px}
-</style>
-</head>
-<body>
-<main>
-<h1 id="month"></h1>
-<div class="hero">Gastado este mes<strong id="total"></strong><span id="left"></span></div>
-<button class="main" id="add">+ Agregar gasto</button>
-<section><h2>Últimos gastos</h2><div id="list"></div><button class="link" id="all">Ver todos</button></section>
-<section><h2>Mis tarjetas</h2><div id="cards"></div><button class="link" id="addCard">+ Agregar tarjeta</button></section>
-<section><h2>Ajustes</h2><button class="opt" id="limit"><span class="badge">🎯</span><span><b>Tope mensual</b><small id="limitText">Sin definir</small></span><i>›</i></button><button class="opt" id="save"><span class="badge">📤</span><span><b>Guardar respaldo</b><small >Crea una copia de tus datos</small></span><i>›</i></button><button class="opt" id="load"><span class="badge">📥</span><span><b>Restaurar respaldo</b><small >Recupera una copia guardada</small></span><i>›</i></button><input type="file" id="file" accept=".json" hidden></section>
-</main>
-
-<dialog id="dg"><form id="fg">
-<h2>Agregar gasto</h2>
-<label>Monto en soles<input name="amount" type="number" inputmode="decimal" step="0.01" min="0.01" required></label>
-<label>Descripción<input name="desc" required></label>
-<label>Categoría<select name="cat"></select></label>
-<label>Fecha<input name="date" type="date" required></label>
-<label>Pagado con<select name="pay"></select></label>
-<label id="qbox">Cuotas<input name="q" type="number" inputmode="numeric" min="1" max="48" value="1"></label>
-<button class="main">Guardar gasto</button>
-<button type="button" class="link" data-close>Cancelar</button>
-</form></dialog>
-
-<dialog id="dc"><form id="fc">
-<h2 id="ct">Agregar tarjeta</h2>
-<label>Tipo<select name="type"><option>Débito</option><option>Crédito</option></select></label>
-<label>Nombre<input name="name" placeholder="BCP Signature" required></label>
-<p><small>No escribas el número, vencimiento ni CVV.</small></p>
-<button class="main">Guardar tarjeta</button>
-<button type="button" class="link" data-close>Cancelar</button>
-</form></dialog>
-
-<dialog id="dm"><h2 id="mt"></h2><p id="mm"></p>
-<input id="mi" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Monto en soles">
-<button class="main" id="ok"></button><button class="link" id="no" style="width:100%">Cancelar</button></dialog>
-
+*{box-sizing:border-box}body{margin:0;background:#F2F5F4;color:#14211C;font:15px -apple-system,sans-serif}
+#app{max-width:480px;margin:auto;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:26px;margin:0}h2{font-size:16px;margin:0}small{display:block;color:#54655E;font-size:12px}
+button,input,select{font:inherit;color:#14211C}button{min-height:44px;border:0;background:none;cursor:pointer}
+input,select{width:100%;min-height:48px;border:1px solid #7A8A83;border-radius:14px;padding:0 14px;background:#fff;font-size:16px}
+label{display:block;margin-top:10px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.card{background:#fff;border-radius:18px;box-shadow:0 4px 14px #14322814;padding:12px 14px;margin-bottom:12px}
+.hero{background:#0B5D46;color:#fff;border-radius:22px;padding:16px 18px;margin-bottom:12px}.hero strong{display:block;font-size:34px}
+.bar{height:8px;border-radius:4px;background:#8884;margin:6px 0}.bar i{display:block;height:8px;border-radius:4px;background:currentColor}
+.two{display:flex;gap:10px}.two>*{flex:1}
+.head{display:flex;justify-content:space-between;align-items:center}.link{color:#0B5D46;font-weight:600}
+.scroll{max-height:250px;overflow-y:auto}
+.row{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #E4EAE8}.row>div{flex:1}
+.ico{width:38px;height:38px;border-radius:12px;background:#D9EFE6;color:#0B5D46;display:flex;align-items:center;justify-content:center;flex:none}
+.main{display:block;width:100%;background:#0B5D46;color:#fff;border-radius:16px;min-height:52px;font-weight:600;margin:12px 0}
+.seg{border:2px solid #0B5D46;border-radius:12px}.on{background:#D9EFE6}
+nav{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);left:12px;right:12px;max-width:456px;margin:auto;display:flex;padding:6px;background:#fff;border-radius:18px;box-shadow:0 4px 18px #0002}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:600;border-radius:14px;padding:5px}
+.drop>button{width:100%;display:flex;justify-content:space-between;align-items:center;border:1px solid #7A8A83;border-radius:14px;padding:0 14px;background:#fff;min-height:48px}
+.pop{border:2px solid #0B5D46;border-radius:14px;background:#fff;max-height:230px;overflow-y:auto;margin-top:4px}
+.pop>button{display:block;width:100%;text-align:left;padding:0 14px;border-bottom:1px solid #E4EAE8}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}.grid button{min-height:40px;border-radius:10px;border:2px solid transparent;padding:0}.grid .sel{border-color:#14211C}
+.g{background:#BFE5CF}.y{background:#FCE8A6}.r{background:#F6C4BC}.leg{display:flex;gap:8px;margin-bottom:12px;text-align:center}.leg div{flex:1;border-radius:14px;padding:8px;font-size:12px}
+dialog{border:0;border-radius:20px;width:min(90vw,400px);padding:18px}dialog::backdrop{background:#0a1e1680}
+</style></head><body><div id="app"></div>
+<dialog id="dm"><h2 id="mt"></h2><p id="mm"></p><input id="mi" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Monto"><button class="main" id="ok"></button><button class="link" id="no" style="width:100%">Cancelar</button></dialog>
 <script>
-const $=id=>document.getElementById(id), KEY='misGastos';
-function modal(title,msg,{ok='Aceptar',value=null,cancel=true}={}){
-  const d=$('dm'), i=$('mi');
-  $('mt').textContent=title; $('mm').textContent=msg; $('ok').textContent=ok;
-  i.hidden=value===null; i.value=value??''; $('no').hidden=!cancel;
-  return new Promise(res=>{let out=null;
-    $('ok').onclick=()=>{if(!i.hidden&&!i.checkValidity())return;out=i.hidden?true:i.value;d.close()};
-    $('no').onclick=()=>d.close();
-    d.addEventListener('close',()=>res(out),{once:true});
-    d.showModal()});
-}
-const notice=(t,m)=>modal(t,m,{ok:'Entendido',cancel:false});
-const CATS={Comida:'🍽️',Supermercado:'🛒',Transporte:'🚗',Salud:'💊',Hogar:'🏠',Servicios:'💡',Ropa:'👕',Entretenimiento:'🎬',Suscripciones:'🔁','Educación':'🎓','Compras online':'📦','Perfumería':'🧴',Otros:'•••'};
-let db={expenses:[],cards:[],limit:0}, broken=false, showAll=false;
-try{const s=localStorage.getItem(KEY); if(s) db=JSON.parse(s)}catch(e){broken=true;setTimeout(()=>notice('No pude leer tus datos','No guardaré nada para no borrarlos.'))}
-function store(){ if(broken) return false; try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){notice('No se pudo guardar','Intenta otra vez.');return false} }
-const money=n=>'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=i=>document.getElementById(i),KEY='misGastos';
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',cal:'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4',card:'M3 6h18v12H3zM3 10h18',chart:'M5 21V10M12 21V3M19 21v-7',gear:'M4 7h16M4 17h16M9 4v6M15 14v6',bag:'M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0'};
+const CATS={Comida:'M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-3 10h3',Supermercado:'M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01',Transporte:'M5 16v-4l2-5h10l2 5v4zM5 12h14M7 16v3M17 16v3',Salud:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',Hogar:P.home,Servicios:'M13 2L4 14h7l-1 8 9-12h-7z',Ropa:'M8 3L3 7l3 4 2-1v11h8V10l2 1 3-4-5-4c-1 3-7 3-8 0z',Entretenimiento:'M4 5h16v14H4zM10 9l5 3-5 3z',Suscripciones:'M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4','Educación':'M2 9l10-5 10 5-10 5zM6 11v5c3 3 9 3 12 0v-5','Compras online':'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10','Perfumería':'M9 3h6v3H9zM10 6v3M14 6v3M6 9h12v12H6z',Otros:'M5 12h.01M12 12h.01M19 12h.01'};
+const svg=d=>`<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`;
+const MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Setiembre','Octubre','Noviembre','Diciembre'];
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
-function render(){
-  const ym=today().slice(0,7);
-  const total=db.expenses.filter(e=>e.date.startsWith(ym)).reduce((a,e)=>a+e.amount,0);
-  const name=new Date().toLocaleDateString('es-PE',{month:'long',year:'numeric'});
-  $('month').textContent=name[0].toUpperCase()+name.slice(1);
-  $('total').textContent=money(total);
-  $('left').textContent=!db.limit?'Sin tope definido':total<=db.limit?'Te quedan '+money(db.limit-total)+' de '+money(db.limit):'Pasaste tu tope por '+money(total-db.limit);
-  const list=[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
-  $('list').innerHTML=(showAll?list:list.slice(0,5)).map(e=>`<div class="row"><span class="ico">${CATS[e.cat]||'•••'}</span><div>${esc(e.desc)}<small>${esc(e.pay)}${e.q>1?' · '+e.q+' cuotas':''} · ${e.date.split('-').reverse().join('/')}</small></div><b>${money(e.amount)}</b>${e.date.slice(0,4)===today().slice(0,4)?`<button class="link" data-del="${e.id}" aria-label="Borrar">✕</button>`:''}</div>`).join('')||'<p>Aún no tienes gastos. Toca "Agregar gasto".</p>';
-  $('limitText').textContent=db.limit?money(db.limit):'Sin definir';
-  $('all').textContent=showAll?'Ver menos':'Ver todos';
-  $('cards').innerHTML=db.cards.map((c,i)=>`<div class="row"><span class="ico">💳</span><div>${esc(c)}</div><button class="link" data-edit="${i}">Editar</button><button class="link" style="color:#A3261B" data-drop="${i}">Borrar</button></div>`).join('')||'<p>Agrega tus tarjetas para elegirlas al registrar.</p>';
-}
-const fg=$('fg'), f=fg.elements;
-f.cat.innerHTML=Object.keys(CATS).map(c=>`<option>${c}</option>`).join('');
-const toggleQ=()=>{$('qbox').hidden=!f.pay.value.startsWith('Crédito')};
-f.pay.onchange=toggleQ;
-$('add').onclick=()=>{fg.reset();f.pay.innerHTML=['Efectivo',...db.cards].map(c=>`<option>${esc(c)}</option>`).join('');f.date.value=f.date.max=today();f.date.min=today().slice(0,4)+'-01-01';toggleQ();$('dg').showModal()};
-fg.onsubmit=ev=>{ev.preventDefault();
-  if(f.date.value<f.date.min||f.date.value>today()){notice('Revisa la fecha','Debe ser de este año y no futura.');return}
-  db.expenses.push({id:Date.now(),amount:Math.round(f.amount.value*100)/100,desc:f.desc.value.trim(),cat:f.cat.value,date:f.date.value,pay:f.pay.value,q:f.pay.value.startsWith('Crédito')?Number(f.q.value)||1:1});
-  store();$('dg').close();render()};
-let editing=-1;
-$('addCard').onclick=()=>{editing=-1;$('fc').reset();$('ct').textContent='Agregar tarjeta';$('dc').showModal()};
-$('fc').onsubmit=ev=>{ev.preventDefault();const c=ev.target.elements, n=c.type.value+' '+c.name.value.trim();
-  if(db.cards.some((x,i)=>i!==editing&&x.toLowerCase()===n.toLowerCase())){$('dc').close();notice('Tarjeta repetida','Ya tienes una tarjeta con ese nombre.');return}
-  if(editing<0) db.cards.push(n);
-  else { const old=db.cards[editing]; db.cards[editing]=n; db.expenses.forEach(e=>{if(e.pay===old){e.pay=n;if(!n.startsWith('Crédito'))e.q=1}}) }
-  store();$('dc').close();render()};
-$('cards').onclick=async ev=>{const {edit,drop}=ev.target.dataset;
-  if(edit!==undefined){editing=Number(edit);const [type,...rest]=db.cards[editing].split(' '), c=$('fc').elements;
-    $('fc').reset();c.type.value=type;c.name.value=rest.join(' ');$('ct').textContent='Editar tarjeta';$('dc').showModal()}
-  if(drop!==undefined&&await modal('¿Borrar '+db.cards[drop]+'?','Tus gastos anteriores con esta tarjeta se conservan.',{ok:'Borrar'})){db.cards.splice(Number(drop),1);store();render()}};
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
-$('list').onclick=async ev=>{const id=ev.target.dataset.del;if(id&&await modal('¿Borrar este gasto?','No se puede deshacer.',{ok:'Borrar'})){db.expenses=db.expenses.filter(e=>e.id!=id);store();render()}};
-$('all').onclick=()=>{showAll=!showAll;render()};
-$('limit').onclick=async()=>{const v=await modal('Tope mensual','¿Cuánto quieres gastar como máximo al mes?',{ok:'Guardar',value:db.limit||''});if(v!==null){db.limit=Number(v);store();render()}};
-$('save').onclick=async()=>{const file=new File([JSON.stringify(db)],'respaldo-gastos-'+today()+'.json',{type:'application/json'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]})}catch(e){}return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click()};
-$('load').onclick=()=>$('file').click();
-$('file').onchange=async ev=>{try{const d=JSON.parse(await ev.target.files[0].text());if(!Array.isArray(d.expenses)||!Array.isArray(d.cards))throw 0;
-  if(await modal('¿Restaurar respaldo?','Reemplazará tus datos actuales.',{ok:'Restaurar'})){db=d;broken=false;store();render()}}catch(e){notice('Archivo no válido','Ese archivo no es un respaldo.')}ev.target.value=''};
-render();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-</script>
-</body>
-</html>
+const money=n=>'S/ '+n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const date=s=>{const[y,m,d]=s.split('-');return new Date(y,m-1,d)};
+const sum=a=>a.reduce((t,e)=>t+e.amount,0);
+const day=(y,m,d)=>new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate()));
+
+let db={expenses:[],cards:[],limit:0},broken=false;
+function fix(d){d.cards=d.cards.map(c=>typeof c==='string'?{name:c}:c);return d}
+try{const s=localStorage.getItem(KEY);if(s)db=fix(JSON.parse(s))}catch(e){broken=true}
+function store(){if(broken)return;try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){notice('No se pudo guardar','Intenta otra vez.')}}
+function modal(t,m,{ok='Aceptar',value=null,cancel=true}={}){const d=$('dm'),i=$('mi');$('mt').textContent=t;$('mm').textContent=m;$('ok').textContent=ok;i.hidden=value===null;i.value=value??'';$('no').hidden=!cancel;
+return new Promise(res=>{let out=null;$('ok').onclick=()=>{if(!i.hidden&&!i.checkValidity())return;out=i.hidden?true:i.value;d.close()};$('no').onclick=()=>d.close();d.addEventListener('close',()=>res(out),{once:true});d.showModal()})}
+const notice=(t,m)=>modal(t,m,{ok:'Entendido',cancel:false});
+
+const isCred=n=>n.startsWith('Crédito'),card=n=>db.cards.find(c=>c.name===n),ready=c=>c&&isCred(c.name)&&c.close&&c.due;
+function payDate(c,d){const x=day(d.getFullYear(),d.getMonth(),c.close),k=day(d.getFullYear(),d.getMonth()+(d>x?1:0),c.close);return day(k.getFullYear(),k.getMonth()+(c.due<=c.close?1:0),c.due)}
+// cuotas pendientes (sin intereses)
+function dues(){const out=[],now=date(iso(new Date()));db.expenses.forEach(e=>{const c=card(e.pay);if(!ready(c))return;const first=payDate(c,date(e.date)),n=e.q||1,part=Math.floor(e.amount*100/n)/100;
+for(let k=0;k<n;k++){const p=day(first.getFullYear(),first.getMonth()+k,c.due);if(p>=now)out.push({e,c,p,k:k+1,n,amount:k===n-1?Math.round((e.amount-part*k)*100)/100:part})}});return out.sort((a,b)=>a.p-b.p)}
+function byMonth(a){const m={};a.forEach(x=>(m[iso(x.p).slice(0,7)]??=[]).push(x));return Object.entries(m)}
+const mname=k=>MES[+k.slice(5)-1]+' '+k.slice(0,4);
+
+let view='home',S={};
+const go=(v,s={})=>{view=v;S=s;render();scrollTo(0,0)};
+const head=(t,sub='',back)=>`${back?`<button class="link" data-go="${back}">‹ Volver</button>`:''}<div class="top"><div><h1>${t}</h1><small>${sub}</small></div>${view==='home'?`<button data-go="settings" aria-label="Ajustes">${svg(P.gear)}</button>`:''}</div>`;
+const row=(d,t,s,v,x='')=>`<div class="row"><span class="ico">${svg(d)}</span><div><b>${t}</b><small>${s}</small></div><b>${v}</b>${x}</div>`;
+const exp=e=>row(CATS[e.cat]||CATS.Otros,esc(e.desc),`${esc(e.pay)}${e.q>1?' · '+e.q+' cuotas':''} · ${e.date.split('-').reverse().join('/')}`,money(e.amount),+e.date.slice(0,4)===new Date().getFullYear()?`<button data-del="${e.id}" aria-label="Borrar">✕</button>`:'');
+const sorted=()=>[...db.expenses].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const credRow=c=>{if(!ready(c))return row(P.card,esc(c.name),'Falta fecha de cierre y pago','');const t=new Date(),d=date(iso(t)),n=Math.round((payDate(c,d)-d)/864e5),used=sum(db.expenses.filter(e=>e.pay===c.name&&e.date.startsWith(iso(t).slice(0,7))));
+return row(P.card,esc(c.name),`${n>=45?'Buen día para comprar':n>=35?'Plazo intermedio':'Mejor espera'} · usado ${money(used)}${c.limit?' de '+money(c.limit):''}`,n+' días')};
+function drop(id,items,val){return `<div class="drop"><input type="hidden" id="${id}" value="${esc(val)}"><button type="button" data-open><span>${esc(val)}</span>▾</button><div class="pop" hidden>${items.map(i=>`<button type="button" data-pick="${esc(i)}">${esc(i)}</button>`).join('')}</div></div>`}
+function grid(y,m,cell){let h='<div class="grid">'+['Lu','Ma','Mi','Ju','Vi','Sá','Do'].map(d=>`<small>${d}</small>`).join('');for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)h+='<span></span>';for(let d=1;d<=new Date(y,m+1,0).getDate();d++)h+=cell(new Date(y,m,d));return h+'</div>'}
+const stepper=(t,sub,a,b)=>`<div class="head"><button class="link" data-act="${a}">‹</button><div style="text-align:center"><b>${t}</b><small>${sub}</small></div><button class="link" data-act="${b}">›</button></div>`;
+function miniCal(){const t=new Date(),y=t.getFullYear(),m=S.m;$('cal').innerHTML=stepper(MES[m]+' '+y,'','cp','cn')+grid(y,m,d=>`<button type="button" data-day="${iso(d)}" class="${iso(d)===$('date').value?'sel on':''}" ${d>t?'disabled style="opacity:.3"':''}>${d.getDate()}</button>`)}
+
+const V={
+home(){const t=new Date(),y=String(t.getFullYear()),ym=iso(t).slice(0,7),mes=db.expenses.filter(e=>e.date.startsWith(ym)),tot=sum(mes),cr=sum(mes.filter(e=>isCred(e.pay))),year=db.expenses.filter(e=>e.date.startsWith(y)),old=db.expenses.find(e=>e.date<y),pend=dues(),cc=db.cards.filter(c=>isCred(c.name));
+const first=!db.cards.length&&!db.expenses.length;
+return head(first?'¡Bienvenido!':mname(ym),first?'Empecemos en 3 pasos':'Tu resumen del mes')+
+`<div class="hero">Gastado este mes<strong>${money(tot)}</strong>${db.limit?`<div class="bar"><i style="width:${Math.min(100,tot/db.limit*100)}%"></i></div>${tot>db.limit?'Pasaste tu tope por '+money(tot-db.limit):'Te quedan '+money(db.limit-tot)+' de '+money(db.limit)}`:'Sin tope definido'}</div>`+
+(first?['cardForm|Agrega tus tarjetas','limit|Pon tu tope del mes','add|Registra tu primer gasto'].map((s,i)=>{const[v,n]=s.split('|');return `<button class="card head" style="width:100%" ${v==='limit'?'data-act="limit"':`data-go="${v}"`}><b>${i+1}. ${n}</b>›</button>`}).join(''):
+`<div class="two"><div class="card"><small>Con crédito</small><b>${money(cr)}</b></div><div class="card"><small>Débito y efectivo</small><b>${money(tot-cr)}</b></div></div>`+
+(old&&!year.length?`<div class="card"><h2>Cuotas pendientes</h2><small>${money(sum(pend))} en ${pend.length} pagos · referencial</small></div><button class="card head" style="width:100%" data-go="resume">¿Buscas años anteriores? Ver resumen ›</button>`:'')+
+`<div class="card"><div class="head"><h2>Hoy con crédito</h2><button class="link" data-go="today">Ver todas ›</button></div><div class="scroll" style="max-height:130px">${cc.map(credRow).join('')||'<small>Agrega una tarjeta de crédito.</small>'}</div></div>
+<div class="card"><div class="head"><h2>Últimos gastos</h2><button class="link" data-go="moves">Ver todos ›</button></div><div class="scroll">${sorted().filter(e=>e.date.startsWith(y)).slice(0,5).map(exp).join('')||`<small>Aún no tienes gastos en ${y}.</small>`}</div></div>`)+
+'<button class="main" data-go="add">+ Agregar gasto</button>'},
+today:()=>head('Hoy con crédito','Si compras hoy','home')+`<div class="card">${db.cards.filter(c=>isCred(c.name)).map(credRow).join('')||'Sin tarjetas de crédito.'}</div>`,
+moves:()=>head('Movimientos','Todos tus gastos','home')+`<div class="card">${sorted().map(exp).join('')||'Aún no hay gastos.'}</div>`,
+add(){const t=new Date();S.m=t.getMonth();const names=['Efectivo',...db.cards.map(c=>c.name)];
+return head('Agregar gasto','Llena los datos y guarda','home')+`<label>Monto en soles<input id="amount" type="number" inputmode="decimal" step="0.01"></label><label>Descripción<input id="desc" placeholder="Ej. almuerzo"></label><label>Categoría</label>${drop('cat',Object.keys(CATS),'Comida')}<label>Fecha</label><div class="drop"><input type="hidden" id="date" value="${iso(t)}"><button type="button" data-act="opencal"><span id="dtext">${iso(t).split('-').reverse().join('/')}</span>▾</button><div class="pop" id="cal" style="max-height:none;padding:6px" hidden></div></div><label>Pagado con</label>${drop('pay',names,'Efectivo')}<label id="qbox" hidden>Cuotas<input id="q" type="number" inputmode="numeric" min="1" max="48" value="1"></label><button class="main" data-act="save">Guardar gasto</button>`},
+cards:()=>head('Mis tarjetas','Crédito y débito')+`<div class="card">${db.cards.map((c,i)=>`<div class="row"><span class="ico">${svg(P.card)}</span><div><b>${esc(c.name)}</b><small>${!isCred(c.name)?'Débito':ready(c)?`Cierra el ${c.close} · Paga el ${c.due}${c.limit?' · Tope '+money(c.limit):''}${c.tea?' · TEA '+c.tea+'%':''}`:'Falta fecha de cierre y pago'}</small></div><button class="link" data-edit="${i}">Editar</button><button style="color:#A3261B" data-drop="${i}">Borrar</button></div>`).join('')||'Aún no tienes tarjetas.'}</div><button class="main" data-go="cardForm">+ Agregar tarjeta</button>`,
+cardForm(){const c=db.cards[S.i]||{name:''},type=c.name?c.name.split(' ')[0]:'Crédito',name=c.name.split(' ').slice(1).join(' ');
+return head(c.name?'Editar tarjeta':'Agregar tarjeta','Sin número, vencimiento ni CVV','cards')+`<label>Tipo<select id="type"><option>Débito</option><option ${type==='Crédito'?'selected':''}>Crédito</option></select></label><label>Nombre<input id="name" placeholder="BCP Signature" value="${esc(name)}"></label><div id="credit" ${type==='Crédito'?'':'hidden'}>${[['close','Día de cierre de facturación'],['due','Día límite de pago'],['tea','TEA % (opcional)'],['limit','Tope mensual (opcional)']].map(([k,l])=>`<label>${l}<input id="${k}" type="number" inputmode="decimal" value="${c[k]||''}"></label>`).join('')}</div><button class="main" data-act="saveCard">Guardar tarjeta</button>`},
+calendar(){const list=db.cards.filter(ready);if(!list.length)return head('¿Cuándo comprar?')+'<div class="card">Agrega una tarjeta de crédito con fechas de cierre y pago.</div><button class="main" data-go="cards">Ir a Tarjetas</button>';
+const c=list.find(x=>x.name===S.c)||list[0],now=date(iso(new Date())),m=S.m??new Date(now.getFullYear(),now.getMonth()),d=S.d||now,days=x=>Math.round((payDate(c,x)-x)/864e5),p=payDate(c,d),n=days(d);Object.assign(S,{c:c.name,m,d});
+return head('¿Cuándo comprar?','Toca un día')+drop('pickcard',list.map(x=>x.name),c.name)+`<div class="card" style="margin-top:12px">${stepper(MES[m.getMonth()]+' '+m.getFullYear(),'','mp','mn')}${grid(m.getFullYear(),m.getMonth(),x=>`<button data-sel="${iso(x)}" class="${days(x)>=45?'g':days(x)>=35?'y':'r'} ${iso(x)===iso(d)?'sel':''}">${x.getDate()}</button>`)}</div><div class="leg"><div class="g"><b>✓ Ideal</b><br>45 días o más</div><div class="y"><b>• Regular</b><br>35 a 44</div><div class="r"><b>✕ Evita</b><br>menos de 35</div></div><div class="card"><b>Si compras el ${d.getDate()} de ${MES[d.getMonth()]}, pagas el ${p.getDate()} de ${MES[p.getMonth()]} (${n} días)</b></div>`},
+resume(){const t=new Date(),cy=t.getFullYear(),yr=!!S.yr,y=S.y??cy,m=S.mm??t.getMonth(),key=yr?String(y):`${y}-${String(m+1).padStart(2,'0')}`,data=db.expenses.filter(e=>e.date.startsWith(key)),cat={};Object.assign(S,{y,mm:m,key});
+data.forEach(e=>cat[e.cat]=(cat[e.cat]||0)+e.amount);const cats=Object.entries(cat).sort((a,b)=>b[1]-a[1]),pend=byMonth(dues()).slice(0,3);
+return head('Resumen')+`<div class="two"><button class="seg ${yr?'':'on'}" data-act="mes">Mes</button><button class="seg ${yr?'on':''}" data-act="anio">Año</button></div><div class="card" style="margin-top:12px">${stepper(yr?y:MES[m]+' '+y,y<cy?'Año cerrado · solo consulta':yr?'Acumulado a hoy':'','rp','rn')}</div><div class="hero">Total gastado<strong>${money(sum(data))}</strong></div><div class="card"><h2>Por categoría</h2><div class="scroll">${cats.map(([n,v])=>`<div class="row"><span class="ico">${svg(CATS[n]||CATS.Otros)}</span><div><div class="head"><span>${n}</span><b>${money(v)}</b></div><div class="bar" style="color:#0B5D46"><i style="width:${v/cats[0][1]*100}%"></i></div></div></div>`).join('')||'<small>Sin gastos en este periodo.</small>'}</div></div><div class="card"><h2>Próximos pagos de tarjeta</h2><button class="link" data-go="pays">Ver detalle por tarjeta ›</button>${pend.map(([k,a])=>`<div class="row"><div>${mname(k)}</div><b>${money(sum(a))}</b></div>`).join('')||'<small>No hay pagos pendientes.</small>'}<small>Referencial: sujeto a intereses, comisiones y cargos del banco.</small></div><button class="main" data-act="report">↓ Descargar reporte ${yr?'anual':'del mes'}</button>`},
+pays(){const list=db.cards.filter(ready);if(!list.length)return head('Pagos por mes','','resume')+'<div class="card">Agrega una tarjeta de crédito con sus fechas.</div>';const c=list.find(x=>x.name===S.c)||list[0];S.c=c.name;
+const months=byMonth(dues().filter(x=>x.c===c));
+return head('Pagos por mes','Qué entra en cada pago','resume')+drop('pickcard',list.map(x=>x.name),c.name)+'<br>'+(months.map(([k,a])=>{const cu=a.filter(x=>x.n>1),one=a.filter(x=>x.n===1);return `<div class="card"><div class="head"><div><h2>${mname(k)}</h2><small>Pagas el ${c.due}</small></div><h2>${money(sum(a))}</h2></div>${cu.map(x=>row(CATS[x.e.cat]||CATS.Otros,esc(x.e.desc),`Cuota ${x.k} de ${x.n}`,money(x.amount))).join('')}${one.length?`<details><summary>${row(P.bag,'Compras sin cuotas',one.length+' compras · ver detalle ▾',money(sum(one)))}</summary><div class="scroll" style="max-height:200px">${one.map(x=>row(CATS[x.e.cat]||CATS.Otros,esc(x.e.desc),esc(x.e.cat),money(x.amount))).join('')}</div></details>`:''}</div>`}).join('')||'<div class="card">No hay pagos pendientes.</div>')+'<small>Referencial, sin intereses: el banco puede sumar intereses y comisiones.</small>'},
+settings:()=>head('Ajustes','','home')+`<div class="card">${[['limit','Tope mensual',db.limit?money(db.limit):'Sin definir'],['backup','Guardar respaldo','Crea una copia de tus datos'],['restore','Restaurar respaldo','Recupera una copia']].map(([a,t,s])=>`<button class="head row" style="width:100%;text-align:left" data-act="${a}"><div><b>${t}</b><small>${s}</small></div>›</button>`).join('')}</div><input type="file" id="file" accept=".json" hidden>`
+};
+function render(){const tab={home:'home',calendar:'cal',cards:'card',resume:'chart'};
+$('app').innerHTML=V[view]()+'<nav>'+[['home','Inicio'],['calendar','Calendario'],['cards','Tarjetas'],['resume','Resumen']].map(([v,n])=>`<button data-go="${v}" class="${view===v?'on':''}">${svg(P[tab[v]])}${n}</button>`).join('')+'</nav>'}
+async function share(name,text,type){const f=new File([text],name,{type});if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click()}
+const A={
+async limit(){const v=await modal('Tope mensual','¿Cuánto quieres gastar como máximo al mes?',{ok:'Guardar',value:db.limit||''});if(v!==null){db.limit=+v;store();render()}},
+opencal(){$('cal').hidden=!$('cal').hidden;miniCal()},cp(){if(S.m>0)S.m--;miniCal()},cn(){if(S.m<new Date().getMonth())S.m++;miniCal()},
+save(){const amount=Math.round($('amount').value*100)/100,desc=$('desc').value.trim(),pay=$('pay').value;if(!(amount>0)||!desc)return notice('Faltan datos','Escribe el monto y la descripción.');
+db.expenses.push({id:Date.now(),amount,desc,cat:$('cat').value,date:$('date').value,pay,q:isCred(pay)?Math.max(1,parseInt($('q').value)||1):1});store();go('home')},
+saveCard(){const type=$('type').value,n=$('name').value.trim(),name=type+' '+n,c={name};if(!n)return notice('Falta el nombre','Ponle un nombre a la tarjeta.');
+if(db.cards.some((x,i)=>i!==S.i&&x.name.toLowerCase()===name.toLowerCase()))return notice('Tarjeta repetida','Ya existe ese nombre.');
+if(type==='Crédito'){for(const k of['close','due','tea','limit'])c[k]=+$(k).value||0;if(![c.close,c.due].every(d=>d>=1&&d<=31&&d%1===0))return notice('Revisa las fechas','Cierre y pago van del 1 al 31.')}
+if(S.i===undefined)db.cards.push(c);else{const old=db.cards[S.i].name;db.cards[S.i]=c;db.expenses.forEach(e=>{if(e.pay===old){e.pay=name;if(type!=='Crédito')e.q=1}})}store();go('cards')},
+mp(){S.m=new Date(S.m.getFullYear(),S.m.getMonth()-1);render()},mn(){S.m=new Date(S.m.getFullYear(),S.m.getMonth()+1);render()},
+mes(){S.yr=false;render()},anio(){S.yr=true;render()},rp(){A.step(-1)},rn(){A.step(1)},
+step(k){let d=S.yr?new Date(S.y+k,S.mm):new Date(S.y,S.mm+k);const t=new Date(),min=db.expenses.reduce((a,e)=>Math.min(a,+e.date.slice(0,4)),t.getFullYear());if(d.getFullYear()<min||d>t&&d.getFullYear()>=t.getFullYear()&&!(S.yr&&d.getFullYear()===t.getFullYear()))return;S.y=d.getFullYear();S.mm=d.getMonth();render()},
+report(){const rows=sorted().filter(e=>e.date.startsWith(S.key));if(!rows.length)return notice('Sin datos','No hay gastos en este periodo.');
+const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';share(`reporte-${S.key}.csv`,'\ufeff'+[['Fecha','Descripción','Categoría','Medio de pago','Cuotas','Monto'],...rows.map(e=>[e.date,e.desc,e.cat,e.pay,e.q,e.amount.toFixed(2)])].map(r=>r.map(q).join(',')).join('\r\n'),'text/csv')},
+backup(){share('respaldo-gastos-'+iso(new Date())+'.json',JSON.stringify(db),'application/json')},
+restore(){$('file').click()}};
+$('app').onclick=async ev=>{const b=ev.target.closest('button');if(!b)return;const D=b.dataset;
+if(D.go)go(D.go);else if(D.act)A[D.act]();
+else if(D.open!==undefined)b.nextElementSibling.hidden=!b.nextElementSibling.hidden;
+else if(D.pick){const box=b.closest('.drop'),i=box.querySelector('input');i.value=D.pick;box.querySelector('span').textContent=D.pick;b.parentNode.hidden=true;if(i.id==='pay')$('qbox').hidden=!isCred(D.pick);if(i.id==='pickcard'){S.c=D.pick;render()}}
+else if(D.day){$('date').value=D.day;$('dtext').textContent=D.day.split('-').reverse().join('/');$('cal').hidden=true}
+else if(D.sel){S.d=date(D.sel);render()}
+else if(D.edit)go('cardForm',{i:+D.edit});
+else if(D.drop){if(await modal('¿Borrar '+db.cards[D.drop].name+'?','Tus gastos se conservan, pero sus cuotas saldrán de la proyección.',{ok:'Borrar'})){db.cards.splice(+D.drop,1);store();render()}}
+else if(D.del){if(await modal('¿Borrar este gasto?','No se puede deshacer.',{ok:'Borrar'})){db.expenses=db.expenses.filter(e=>e.id!=D.del);store();render()}}};
+$('app').onchange=async ev=>{const t=ev.target;if(t.id==='type')$('credit').hidden=t.value!=='Crédito';
+if(t.id==='file'){try{const d=JSON.parse(await t.files[0].text());if(!Array.isArray(d.expenses)||!Array.isArray(d.cards))throw 0;if(await modal('¿Restaurar respaldo?','Reemplazará tus datos actuales.',{ok:'Restaurar'})){db=fix(d);broken=false;store();go('home')}}catch(e){notice('Archivo no válido','No es un respaldo.')}t.value=''}};
+render();if(broken)notice('No pude leer tus datos','No guardaré nada para no borrarlos.');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
